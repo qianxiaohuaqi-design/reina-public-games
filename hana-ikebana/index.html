@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="gaming" />
+    <meta name="theme-color" content="#f7f6ef" />
+    <meta name="description" content="翻开相册，从照片里摘花，在三维花房中完成自己的花作。" />
+    <meta name="hana-gift" content="" />
+    <title>拾花 · HANA</title>
+    <link rel="icon" href="./hana.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main id="studio" data-view="edit">
+      <canvas
+        id="scene"
+        tabindex="0"
+        aria-label="插花工作台。拖照片摘花，点击花枝编辑，拖动空白处转动花器。"
+      ></canvas>
+      <div id="hud">
+        <header>
+          <div class="mark">
+            <img src="./hana.svg" alt="" width="33" height="43" />
+            <div>拾花<small>HANA</small></div>
+          </div>
+          <nav id="views" aria-label="视角"></nav>
+          <div id="actions" class="row" role="group" aria-label="作品操作"></div>
+        </header>
+        <div id="markers"></div>
+        <div id="roomtools"></div>
+        <div id="modeTools" role="group" aria-label="构图工具"></div>
+        <footer>
+          <div class="row" id="left" role="group" aria-label="相册与视角"></div>
+          <div class="row" id="dock" role="group" aria-label="工具"></div>
+          <div class="row" id="right" role="group" aria-label="显示与帮助"></div>
+        </footer>
+      </div>
+      <aside id="sheet" aria-labelledby="panelTitle" hidden></aside>
+      <div id="hover" hidden></div>
+      <div id="notice" role="status"></div>
+      <section id="splash" aria-live="polite">
+        <img src="./hana.svg" alt="" width="50" height="65" />
+        <h1>拾花</h1>
+        <p>正在打开相册</p>
+      </section>
+      <input type="file" id="upload" accept="image/*" hidden />
+      <dialog id="confirm"></dialog>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

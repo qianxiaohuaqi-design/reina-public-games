@@ -1,0 +1,19 @@
+{
+  "name": "你画我猜",
+  "appid": "",
+  "description": "真人联机画猜与绘画接龙",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "uniStatistics": {
+    "enable": false
+  },
+  "h5": {
+    "title": "你画我猜 · REINA 游戏大厅",
+    "router": {
+      "base": "/draw/",
+      "mode": "hash"
+    }
+  },
+  "vueVersion": "3"
+}

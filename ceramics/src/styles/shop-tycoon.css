@@ -1,0 +1,628 @@
+/* Phase 3《小陶屋物语》主线剧情 + 模拟经营暖陶风界面样式 */
+
+.tycoon-entry-btn {
+  position: relative;
+}
+.tycoon-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c85c38;
+  color: #fffaf2;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(130, 52, 24, 0.35);
+}
+
+/* 锁定态大师釉 / 典藏印章视觉提示 */
+.tycoon-lockable.is-locked {
+  opacity: 0.56;
+  position: relative;
+}
+.tycoon-lockable.is-locked::after {
+  content: "🔒";
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* 左上角极简当前委托迷你条（优先随 #leftHudStack 垂直堆叠，不挡状态栏/参考图） */
+.tycoon-mini-hud {
+  position: fixed;
+  left: 12px;
+  top: 52px;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(252px, calc(100vw - 24px));
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(252, 247, 236, 0.9);
+  border: 1px solid rgba(138, 102, 64, 0.24);
+  box-shadow: 0 6px 18px rgba(52, 38, 22, 0.14);
+  backdrop-filter: blur(10px);
+  color: #3a2d20;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.left-hud-stack .tycoon-mini-hud {
+  position: static;
+}
+.tycoon-mini-hud:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(52, 38, 22, 0.2);
+}
+.tycoon-mini-hud.hidden {
+  display: none;
+}
+body.exploring .left-hud-stack {
+  top: 88px;
+}
+body.exploring .tycoon-pin-ref {
+  display: none !important;
+}
+.tycoon-mini-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f0e3ca;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex: none;
+}
+.tycoon-mini-info {
+  min-width: 0;
+  flex: 1;
+}
+.tycoon-mini-title {
+  font-weight: 800;
+  color: #382a1e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tycoon-mini-sub {
+  font-size: 11.5px;
+  color: #6b5947;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tycoon-mini-pill {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e4efe6;
+  color: #366248;
+}
+.tycoon-mini-pill.waiting {
+  background: #fae8d8;
+  color: #a64a24;
+}
+
+/* 右侧滑出经营抽屉 */
+.tycoon-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  background: rgba(34, 26, 18, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.tycoon-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tycoon-drawer {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 64;
+  width: min(460px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: #fbf6eb;
+  border: 1px solid rgba(138, 102, 64, 0.26);
+  box-shadow: 0 22px 60px rgba(34, 24, 14, 0.28);
+  color: #3a2d20;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.tycoon-drawer.open {
+  transform: translateX(0);
+}
+
+.tycoon-head {
+  padding: 16px 18px 12px;
+  background: linear-gradient(180deg, #f3e8d2 0%, #fbf6eb 100%);
+  border-bottom: 1px solid rgba(138, 102, 64, 0.16);
+}
+.tycoon-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tycoon-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #36271a;
+  letter-spacing: 0.02em;
+}
+.tycoon-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(120, 90, 60, 0.22);
+  background: #fffdf8;
+  color: #5a4634;
+  font-size: 15px;
+  cursor: pointer;
+}
+.tycoon-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tycoon-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffdf7;
+  border: 1px solid rgba(138, 102, 64, 0.2);
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b3a29;
+}
+.tycoon-stat-chip b {
+  color: #b5502f;
+}
+.tycoon-sync-tag {
+  margin-left: auto;
+  font-size: 11px;
+  color: #7b6b58;
+  align-self: center;
+}
+
+.tycoon-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 10px 14px;
+  background: #f6eedf;
+  border-bottom: 1px solid rgba(138, 102, 64, 0.14);
+}
+.tycoon-tab {
+  padding: 7px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #6b5846;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+}
+.tycoon-tab.on {
+  background: #fffdf8;
+  color: #385f47;
+  border-color: rgba(88, 134, 104, 0.28);
+  box-shadow: 0 2px 8px rgba(50, 40, 26, 0.08);
+}
+.tycoon-tab-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c85c38;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.tycoon-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tycoon-card {
+  background: #fffdf8;
+  border: 1px solid rgba(138, 102, 64, 0.18);
+  border-radius: 15px;
+  padding: 14px;
+  box-shadow: 0 4px 14px rgba(58, 42, 24, 0.05);
+}
+.tycoon-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.tycoon-npc-ava {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #f2e4cb;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex: none;
+}
+.tycoon-npc-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #342519;
+}
+.tycoon-npc-role {
+  font-size: 12px;
+  color: #796652;
+  margin-top: 2px;
+}
+.tycoon-quote {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f7f0e2;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #463626;
+}
+.tycoon-req-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tycoon-req-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #faf5ea;
+  border: 1px dashed rgba(138, 102, 64, 0.25);
+  font-size: 12px;
+}
+.tycoon-req-item small {
+  display: block;
+  color: #826e58;
+  margin-bottom: 3px;
+}
+.tycoon-swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.tycoon-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(50, 38, 26, 0.22);
+  display: inline-block;
+}
+.tycoon-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tycoon-btn {
+  flex: 1;
+  min-width: 110px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(110, 82, 54, 0.25);
+  background: #f4ebd8;
+  color: #3f2f21;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tycoon-btn.primary {
+  background: #4f8166;
+  border-color: #427057;
+  color: #fffdf8;
+}
+.tycoon-btn.warm {
+  background: #c2613d;
+  border-color: #a94f2e;
+  color: #fffdf8;
+}
+.tycoon-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.tycoon-piece-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+.tycoon-piece-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8f2e6;
+  border: 1px solid rgba(138, 102, 64, 0.16);
+  font-size: 12.5px;
+}
+
+.tycoon-shop-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tycoon-shop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 1px solid rgba(138, 102, 64, 0.18);
+}
+.tycoon-shop-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex: none;
+  border: 1px solid rgba(60, 44, 28, 0.16);
+}
+.tycoon-shop-meta {
+  flex: 1;
+  min-width: 0;
+}
+.tycoon-shop-meta h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.tycoon-shop-meta p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #75624e;
+  line-height: 1.4;
+}
+
+.tycoon-letter {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #fffdf5;
+  border: 1px solid rgba(176, 138, 92, 0.28);
+  position: relative;
+}
+.tycoon-letter.unread {
+  border-color: #c85c38;
+  background: #fff9ee;
+}
+.tycoon-letter h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #3d2c1e;
+}
+.tycoon-letter p {
+  margin: 0 0 8px;
+  font-size: 12.8px;
+  line-height: 1.65;
+  color: #4f3e2e;
+}
+.tycoon-letter-sign {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: #826950;
+}
+
+/* 交单结算模态卡 */
+.tycoon-result-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: none;
+  place-items: center;
+  background: rgba(34, 24, 16, 0.42);
+  padding: 16px;
+}
+.tycoon-result-modal.show {
+  display: grid;
+}
+.tycoon-result-box {
+  width: min(440px, 100%);
+  border-radius: 20px;
+  background: #fdf8ee;
+  border: 1px solid rgba(140, 102, 62, 0.3);
+  box-shadow: 0 24px 64px rgba(32, 22, 12, 0.35);
+  padding: 20px;
+  color: #382a1e;
+}
+.tycoon-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  font-size: 28px;
+  font-weight: 900;
+  background: #4f8166;
+  color: #fffdf8;
+}
+.tycoon-grade-badge.grade-S {
+  background: linear-gradient(135deg, #d89b32, #b85b2c);
+}
+.tycoon-grade-badge.grade-A {
+  background: #4f8166;
+}
+.tycoon-grade-badge.grade-B {
+  background: #5b82a3;
+}
+.tycoon-grade-badge.grade-C {
+  background: #8a7b6c;
+}
+.tycoon-bars {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.tycoon-bar-item {
+  font-size: 12px;
+}
+.tycoon-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #ebe1cf;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.tycoon-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #5b8e72;
+}
+
+.tycoon-chapter-bar {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef5ef;
+  border: 1px solid rgba(88, 134, 104, 0.22);
+  font-size: 12.5px;
+}
+
+/* 任务派遣模式徽章（纯文字 / 纯参考图 / 图文并茂） */
+.tycoon-mode-pill {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tycoon-mode-pill.mode-text {
+  background: #efe7da;
+  color: #6b5239;
+}
+.tycoon-mode-pill.mode-image {
+  background: #e3eef6;
+  color: #2f5b82;
+}
+.tycoon-mode-pill.mode-both {
+  background: #e4f0e7;
+  color: #356649;
+}
+
+/* 抽屉内参考图卡片 */
+.tycoon-ref-card {
+  position: relative;
+  margin: 0 0 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.tycoon-ref-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(72, 54, 34, 0.14);
+}
+.tycoon-ref-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tycoon-ref-zoom-hint {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.92);
+  border: 1px solid rgba(130, 98, 64, 0.25);
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b4632;
+}
+.tycoon-ref-wrap {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* 拉坯台左上角可钉住的委托参考图小窗 */
+.tycoon-pin-ref {
+  position: fixed;
+  left: 16px;
+  top: 124px;
+  z-index: 25;
+  width: 176px;
+  padding: 7px;
+  border-radius: 14px;
+  background: rgba(252, 247, 236, 0.94);
+  border: 1px solid rgba(138, 102, 64, 0.25);
+  box-shadow: 0 8px 22px rgba(52, 38, 22, 0.14);
+  backdrop-filter: blur(8px);
+}
+.left-hud-stack .tycoon-pin-ref {
+  position: static;
+}
+.tycoon-pin-ref.hidden {
+  display: none;
+}
+.tycoon-pin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #52402d;
+}
+.tycoon-pin-mini,
+.tycoon-pin-toggle {
+  border: 1px solid rgba(138, 102, 64, 0.26);
+  background: #fffdf8;
+  color: #52402d;
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tycoon-pin-toggle {
+  width: 100%;
+  padding: 6px 8px;
+}
+.tycoon-pin-svg {
+  cursor: zoom-in;
+  border-radius: 10px;
+  overflow: hidden;
+}

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 486 208" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>小陶屋</title>
+  <defs>
+    <linearGradient id="milk" x2="0" y2="1"><stop stop-color="#fffdf0"/><stop offset=".57" stop-color="#fff4ce"/><stop offset="1" stop-color="#ffda92"/></linearGradient>
+    <linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#c7e7a7"/><stop offset="1" stop-color="#6bba8c"/></linearGradient>
+    <path id="little" d="M77 64Q80 106 76 151Q75 164 54 155 M40 102Q34 126 19 140 M111 101Q126 114 134 136" />
+    <path id="clay" d="M164 160Q165 112 162 58L192 55Q192 68 180 95Q211 134 167 137 M228 39Q221 64 207 77 M221 58Q254 53 289 54Q294 109 287 150Q285 166 261 160 M229 73L217 88 M227 81L264 79 M212 104L269 102 M241 82V139 M216 121L217 140L267 138L266 119"/>
+    <path id="house" d="M319 154Q339 118 338 55L437 60L434 85L338 80 M351 102L441 104 M379 104L359 125L427 123 M424 115L438 130 M390 131L389 169 M355 146L428 148 M337 168L449 172"/>
+    <g id="name">
+      <use xlink:href="#little" transform="rotate(-8 77 120)" />
+      <use xlink:href="#clay" />
+      <use xlink:href="#house" transform="rotate(1 385 103)" />
+    </g>
+  </defs>
+  <g stroke="#532f20">
+    <use xlink:href="#name" stroke-width="25" transform="translate(0 9)"/>
+    <use xlink:href="#name" stroke-width="24" />
+    <use xlink:href="#name" stroke="#b7713c" stroke-width="16" transform="translate(0 3)"/>
+    <use xlink:href="#name" stroke="#fff8d6" stroke-width="14" />
+    <use xlink:href="#name" stroke="url(#milk)" stroke-width="12"/>
+    <use xlink:href="#little" stroke="#fff3c7" stroke-width="19" transform="rotate(-8 77 120)"/>
+    <g fill="url(#leaf)" stroke-width="5">
+      <path d="M68 54Q53 53 39 45Q29 39 30 26Q61 25 68 54Z"/>
+      <path d="M69 53Q60 20 95 8Q108 39 69 53Z"/>
+    </g>
+    <path d="M70 53L84 27M65 51L47 38" stroke="#507852" stroke-width="3"/>
+    <g stroke-width="6">
+      <path d="M325 44Q362 16 392 12Q424 21 459 52L451 61Q404 35 389 34Q365 36 326 57Z" fill="#df8351"/>
+      <path d="M331 44Q374 16 392 18L446 49" stroke="#ffce8f" stroke-width="5"/>
+      <path d="M358 38L356 30M380 29L379 21M402 33L406 23M423 43L428 36" stroke-width="3"/>
+    </g>
+  </g>
+  <path d="M26 70q4 15 13 15q-11 3-13 14q-1-10-12-14Q24 83 26 70M129 25q2 17 14 17q-12 3-14 18q-3-15-14-18q12-1 14-17M465 89Q468 101 477 102Q467 105 465 117Q463 105 454 102Q463 101 465 89" fill="#ffe7a0" stroke="#784728" stroke-width="3"/>
+  <g transform="translate(455 139) rotate(9)">
+    <rect x="-3" y="-7" width="29" height="34" rx="8" fill="#bd5232" stroke="#fff3ce" stroke-width="3"/>
+    <path d="M6 13q4-9 10-1l3 5q-1 4-7 1q-11 3-6-5" fill="#ffe9b8"/>
+    <path d="M5 6l0 .2M11 3v.2M18 5v.2" stroke="#ffe9b8" stroke-width="4"/>
+  </g>
+</svg>

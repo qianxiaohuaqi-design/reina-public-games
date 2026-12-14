@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#061c2c">
+ <meta name="page-type" content="software">
+ <meta name="site-kind" content="gaming">
+ <title>潮汐试验场 · TIDAL RANGE</title>
+ <link rel="icon" href="data:,">
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body data-mode="menu">
+ <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="logomark" viewBox="0 0 54 42">
+   <path fill="currentColor" stroke="none" d="M1 32 18 5h7L8 32Zm11 0L29 5h7L19 32Zm11 0L40 5h7L30 32Zm11 0 10-16 10 16Z"/>
+   <path d="M1 37h53" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m4 12 15 0m-6-7 7 7-7 7"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="set" viewBox="0 0 24 24"><path d="M2 17h20m-19 4h18M6 17a6 6 0 0 1 12 0M12 3v4M2 7l3 3m14 0 3-3"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M19 15A9 9 0 0 1 9 4a8.7 8.7 0 1 0 10 11ZM17 2v6m-3-3h6"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M2 6h6m4 0h10M2 12h13m4 0h3M2 18h4m4 0h12"/><circle cx="10" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+  <symbol id="rank" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0ZM7 6H3v1q0 6 5 6m9-7h4v1q0 6-5 6m-4 2v5m-5 0h10"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h1m3 0h1m4 0h1m3 0h1M5 12h1m3 0h1m4 0h1m3 0h1M8 15h8"/></symbol>
+ </svg>
+ <canvas id="view" aria-label="潮汐试验场三维画面"></canvas>
+ <canvas id="hud" hidden aria-label="对局状态"></canvas>
+ <main id="menu">
+  <header>
+   <div class="brand"><svg><use href="#logomark"/></svg><span>SECTOR &nbsp; 07</span></div>
+   <div class="options">
+    <button id="settings" title="设置"><svg><use href="#sliders"/></svg><span>设置</span></button>
+    <button id="fullscreen" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+   </div>
+  </header>
+  <section id="intro" data-enter>
+   <div class="kicker"><i></i><span id="label">TIDAL RANGE</span></div>
+   <h1 id="headline">潮汐试验场</h1>
+   <p id="mission">守住海上能源站，击破三波失控无人机。</p>
+   <div class="result" hidden id="summary"></div>
+   <div class="actions">
+    <button id="start" class="primary"><span>开始挑战</span><svg><use href="#arrow"/></svg></button>
+    <button id="how"><svg><use href="#keys"/></svg>操作说明</button>
+   </div>
+   <div id="notice" role="status"></div>
+   <div class="subactions" hidden id="secondary"><button id="retry">重新挑战</button><button id="return">返回主菜单</button></div>
+  </section>
+  <footer>
+   <button id="ranking" aria-label="本机战绩榜"><svg><use href="#rank"/></svg><span>战绩榜</span><b id="record">—</b></button>
+   <div class="weather" aria-label="场景光照">
+    <button data-light="0"><svg><use href="#sun"/></svg>晴朗午后</button>
+    <button data-light="1"><svg><use href="#set"/></svg>黄金暮色</button>
+    <button data-light="2"><svg><use href="#moon"/></svg>深海夜色</button>
+   </div>
+  </footer>
+ </main>
+ <dialog id="panel" aria-labelledby="dialogTitle">
+  <div class="dialogtop"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+  <section id="guide" hidden>
+   <p>每波限时 90 秒。击中无人机的发光核心可获得 2.5 倍伤害。避开红色能量球，波次之间会补满护盾和装置能量，恢复 30 点生命。</p>
+   <dl>
+    <dt>移动 / 加速</dt><dd><kbd>W A S D</kbd><kbd>Shift</kbd></dd>
+    <dt>发射 / 聚焦</dt><dd><kbd>鼠标左键</kbd><kbd>按住右键</kbd></dd>
+    <dt>流光 / 折镜 / 弧闪</dt><dd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dd>
+    <dt>更换能量芯</dt><dd><kbd>R</kbd></dd>
+    <dt>切换光照 / 静音</dt><dd><kbd>L</kbd><kbd>M</kbd></dd>
+    <dt>当前战绩 / 暂停</dt><dd><kbd>按住 Tab</kbd><kbd>Esc</kbd></dd>
+   </dl>
+   <p>开始后鼠标会锁定在画面内。建议使用电脑和鼠标。</p>
+  </section>
+  <section id="options" hidden>
+   <label>鼠标灵敏度 <output id="sensVal"></output><input id="sens" type="range" min="25" max="220" step="5"></label>
+   <label>总音量 <output id="volVal"></output><input id="vol" type="range" min="0" max="100"></label>
+   <label>画面分辨率<select id="quality"><option value="0.75">流畅 · 75%</option><option value="1">标准 · 100%</option><option value="1.5">精细 · 150%</option></select></label>
+   <label>减弱视角晃动<input id="reduce" type="checkbox"></label>
+   <button id="defaults">恢复默认设置</button>
+  </section>
+  <section id="board" hidden></section>
+ </dialog>
+ <div id="toast" role="status" hidden></div>
+ <div id="loading"><svg><use href="#logomark"/></svg><p>正在准备试验场…</p></div>
+ <script type="module" src="./main.js"></script>
+</body>
+</html>

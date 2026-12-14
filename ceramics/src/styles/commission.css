@@ -1,0 +1,172 @@
+/* The same green enamel, warm paper and oak edging as the workshop. */
+#tycoonDrawer {
+  width:min(518px,calc(100vw - 24px)); inset-block:12px;
+  max-height:960px; margin-block:auto; background:#fff9ea;
+  color:#503629; border-radius:19px; border:2px solid #95613e;
+  box-shadow:0 4px 0 #69402b,0 22px 65px #311a0e4d,inset 0 0 0 4px #ecd5ac;
+  font-size:14px; line-height:1.52; --bind:#d4b082;
+}
+#tycoonDrawer :is(button,summary,input),#tycoonMiniHud{cursor:pointer}
+#tycoonDrawer :is(button,summary,input):focus-visible,#tycoonMiniHud:focus-visible{outline:3px solid #b95c34;outline-offset:-2px}
+#tycoonDrawer :is(.tycoon-head,.tycoon-tabs),#commissionBar{flex:none}
+#tycoonDrawer .tycoon-head{
+  background:radial-gradient(ellipse at 92% -25%,#70a98c5e,transparent 58%),
+    repeating-linear-gradient(90deg,transparent 0 2px,#fff2be05 2px 3px),
+    linear-gradient(125deg,#275e54,#347467);
+  border-bottom:2px solid #d0a05d;padding:13px 20px 11px;position:relative;
+}
+#tycoonDrawer .tycoon-head::before{
+  content:"";position:absolute;inset:5px 5px 0;border:1px dashed #ffde934c;
+  border-radius:13px 13px 0 0;border-bottom:none;pointer-events:none;
+}
+#tycoonDrawer .tycoon-head-row{justify-content:flex-start;gap:10px}
+#tycoonDrawer .tycoon-head h2{display:flex;align-items:center;gap:9px;line-height:1.3;font-size:23px;color:#fff3cd;letter-spacing:.09em;margin:0}
+.tycoon-head h2 .enamel{width:29px;height:29px;filter:drop-shadow(0 2px #16372c75)}
+#tycoonSyncTag{margin-inline-start:auto;color:#f6edce;font-size:12px;font-weight:500}
+#tycoonCloseBtn{width:34px;height:34px;line-height:1;display:grid;place-items:center;border-radius:50%;background:#fff0cd;color:#6a432d;border:1px solid #c79969;box-shadow:0 2px 0 #593d29}
+#tycoonStatsBar{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 17px;color:#fff2d5;font-weight:650;font-size:13px;font-variant-numeric:tabular-nums}
+#tycoonStatsBar span,#tycoonDrawer .tycoon-tab{display:inline-flex;gap:5px;align-items:center;justify-content:center}
+#tycoonStatsBar span:last-child{margin-inline-start:auto;font-weight:500}
+#tycoonStatsBar .enamel{height:17px;width:17px}
+#tycoonDrawer .tycoon-tabs{display:flex;gap:0;padding:0 10px;background:#f2e2c5;border-bottom:1px solid #d9be91}
+#tycoonDrawer .tycoon-tab{
+  flex:1;position:relative;box-shadow:none;min-height:45px;padding:4px 2px;border:none;border-radius:0;
+  font-size:14px;letter-spacing:.05em;color:#755137;background:transparent;font-weight:750;
+}
+#tycoonDrawer .tycoon-tab .enamel{width:21px;height:21px}
+#tycoonDrawer .tycoon-tab:hover{background:#fff5de70}
+#tycoonDrawer .tycoon-tab.on{color:#1d6458;background:linear-gradient(0deg,#fff9ea,transparent)}
+#tycoonDrawer .tycoon-tab.on::after{content:"";position:absolute;inset:auto 9% -1px;height:3px;background:var(--tea);border-radius:3px}
+#tycoonDrawer .tycoon-body{min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdae7a transparent;padding:18px 21px}
+#tycoonDrawer .tycoon-body[data-page=orders]{
+  padding:0;display:block;
+  background:repeating-linear-gradient(0deg,#b5885104 0px 1px,transparent 1px 4px),linear-gradient(105deg,#f8e7c65c,transparent 10%,transparent 95%,#ecdabc52);
+}
+.client-note{padding:16px 23px 14px}
+.client-note h3,.client-note p,.client-note ul,.client-note h4{margin:0}
+.chapter-line,.client-title,.client-by,.order-rule,.guest-check,.brief-shape,.customer-letter summary,.suitable h4,.offer-piece,.commission-actions,.commission-pay{display:flex;align-items:center}
+.chapter-line{color:#8c603a;font-weight:750;letter-spacing:.06em;gap:12px;font-size:13px}
+.chapter-line span{font-size:12px;font-weight:500;letter-spacing:0}
+.chapter-line b{font-size:12px;margin-left:auto;color:#a9462a;letter-spacing:.16em;border:1.5px solid #b85c34;border-radius:5px;box-shadow:inset 0 0 0 2px #ffead3;padding:2px 5px;transform:rotate(3deg)}
+.client-title{gap:13px;margin:9px 0 14px}
+.customer-face{flex:none;display:block;width:66px;height:68px}
+.tycoon-npc-ava .customer-face{width:41px;height:43px}
+.client-title>div{min-width:0;flex:1}
+.client-by{gap:8px;color:#69452d;font-size:14px}
+.client-role{font-size:12px;color:#7b644f}
+.fondness{display:flex;gap:2px;align-items:center}
+.client-note h3{font:900 21px/1.4 var(--serif);letter-spacing:.015em;margin-top:3px;color:#412d21;overflow-wrap:anywhere}
+.brief{display:grid;grid-template-columns:45% minmax(0,1fr);gap:18px;align-items:center;border-block:1px dashed #ccaa7b;padding:17px 0;background:#fffaf04d}
+.brief.spoken{grid-template-columns:1fr}
+#tycoonDrawerRefCard{border:0;border-radius:16px;background:transparent;padding:0;width:100%;color:var(--tea);font-weight:700;cursor:zoom-in;transition:transform .2s ease}
+#tycoonDrawerRefCard:hover{transform:translateY(-2px) rotate(-1deg)}
+#tycoonDrawerRefCard>span{display:flex;align-items:center;justify-content:center;font-size:12px;gap:4px;margin-top:5px}
+#tycoonDrawerRefCard .enamel{width:16px;height:16px}
+.brief-notes{display:grid;align-content:center;gap:12px;font-size:13px}
+.brief-notes small,.suitable small,.client-note summary,.guest-check{color:#796048;font-size:13px}
+.brief-notes small{display:block}
+.brief-shape{gap:8px}
+.brief-shape .enamel{width:39px;height:39px}
+.brief-shape b{font-size:20px;line-height:1.25;color:var(--tea)}
+.glaze-notes>div{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:4px}
+.glaze-notes span{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.glaze-notes i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #69472e45,inset 1px 2px 2px #fffee885,inset -1px -2px 2px #3d251321}
+.brief-notes p{font-size:13px;line-height:1.68;overflow-wrap:anywhere}
+.brief-notes p b{color:#98502e}
+.order-rule{gap:9px;font-size:13px;line-height:1.6;color:#2c6056;margin-top:14px!important}
+.order-rule .enamel,.client-note summary .enamel,.tycoon-letter h4 .enamel{flex:none;width:21px;height:21px;vertical-align:middle}
+.client-note details{margin-top:9px}
+.client-note summary{font-weight:700;list-style:none;padding:8px 0;min-height:40px;gap:8px}
+.client-note summary::after{content:"";display:inline-block;width:7px;height:7px;border-right:1.7px solid;border-bottom:1.7px solid;transform:translateY(-2px) rotate(45deg);margin-left:auto;margin-right:5px}
+.client-note details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.customer-letter p{font-size:14px;line-height:1.85;background:repeating-linear-gradient(transparent 0 calc(1.85em - 1px),#bc91663d calc(1.85em - 1px) 1.85em);margin-bottom:11px;overflow-wrap:anywhere}
+.guest-check{gap:8px;min-height:37px}
+.guest-check input{margin:0 1px 0 2px;accent-color:var(--tea);width:17px;height:17px}
+#commissionBar:not([hidden]){display:flex;justify-content:space-between;gap:8px;align-items:center;padding:14px 21px 16px;border-top:1px solid #d9bd92;background:linear-gradient(#fcf2d8,#f7e1bb);box-shadow:0 -5px 15px #8467300c}
+.commission-pay{display:grid;grid-template-columns:auto auto;column-gap:7px;line-height:1.45;font-size:12px;color:#795535;align-items:baseline}
+.commission-pay span:first-child{grid-column:1/-1}
+.commission-pay strong{color:#a74823;font-size:17px;font-weight:900}
+.commission-actions{gap:7px}
+#commissionBar .primary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;padding:7px 16px;background:var(--glaze);color:#fff9e6;border:1px solid #1b594a;box-shadow:var(--bevel);font-weight:850;font-size:15px;border-radius:14px;white-space:nowrap}
+#commissionBar .primary .enamel{width:20px;height:20px}
+#commissionBar .primary:hover{filter:brightness(1.08)}
+#commissionBar .primary:active{transform:translateY(2px)}
+#tycoonAbandonBtn{font-size:13px;color:#7b4d31;background:none;border:none;padding:8px 6px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.suitable{margin:12px 0 8px;border-block:1px dashed var(--bind);padding:12px 0;font-size:13px}
+.suitable h4{color:var(--tea);gap:7px;font-size:15px;margin-bottom:5px}
+.suitable h4 span{font-size:12px;font-weight:600}
+.suitable ul{list-style:none;padding:0}
+.offer-piece{gap:9px;justify-content:space-between;line-height:1.6;padding:8px 0}
+.offer-piece+.offer-piece{border-top:1px solid #e7d3b5}
+.offer-piece>span{min-width:0;display:grid;overflow-wrap:anywhere}
+.offer-piece.ready small{color:#376251}
+.offer-piece .tycoon-btn{flex:none;min-width:0;padding:7px 10px}
+.order-coach,.commission-verdict{font-size:13px;color:#276356;margin:9px 0}
+#tycoonResultBox,#tycoonRefLightboxBox{max-height:calc(100dvh - 34px);overflow:auto;overscroll-behavior:contain}
+
+#tycoonMiniHud{max-width:100%;font:inherit;text-align:left;padding:6px 12px 6px 8px;border:1px solid #b99162;background:linear-gradient(115deg,#fff8e7f5,#faebcbed);box-shadow:inset 0 0 0 2px #fffbf1d9,0 2px 0 #aa7e4b,0 5px 13px #42200020;border-radius:9px 15px 15px 9px}
+#tycoonMiniHud span{display:grid;min-width:0;color:var(--wood);font-size:13px;line-height:1.5}
+#tycoonMiniHud.matches span{color:#245c50}
+#tycoonMiniHud .enamel{width:30px;height:30px;flex:none}
+#tycoonMiniHud small{font-size:12px;color:#724b32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:has(#shapePanel.show,.tycoon-drawer.open,.stagepop.show,#resultCard.show,#showcaseCard.show,.tycoon-result-modal.show) #tycoonMiniHud{display:none}
+button.order-choice{position:relative}
+button.order-choice::before{content:"";position:absolute;z-index:2;top:1px;right:2px;width:12px;height:12px;background:#f8bf52;filter:drop-shadow(0 1px 1px #7d441e);clip-path:polygon(50% 0,65% 34%,100% 38%,75% 63%,82% 100%,50% 80%,18% 100%,25% 63%,0 38%,35% 34%);pointer-events:none}
+[data-piece-delivered]{color:var(--tea);font-weight:750}
+@media(max-width:550px),(max-height:715px){
+  #tycoonDrawer{inset-block:6px 9px}
+  #tycoonDrawer .tycoon-head{padding:9px 15px}
+  #tycoonDrawer .tycoon-head h2{font-size:19px}
+  #tycoonDrawer .tycoon-tab{min-height:41px;font-size:13px}
+  #tycoonDrawer .tycoon-tab .enamel{height:18px;width:18px}
+  #tycoonStatsBar{font-size:12px;column-gap:11px;margin-top:2px}
+  .client-note{padding:12px 14px}
+  .client-note h3{font-size:18px}
+  .client-title{gap:8px;margin:7px 0 10px}
+  .client-role{display:none}
+  .customer-face{width:50px;height:52px}
+  .brief{grid-template-columns:41% minmax(0,1fr);gap:11px;padding:12px 0}
+  .brief-notes{gap:7px}
+  .brief-notes p,.brief-notes small,.suitable small,.order-rule{font-size:12px}
+  .brief-shape b{font-size:17px}
+  .glaze-notes>div{gap:4px 9px;font-size:12px}
+  #commissionBar:not([hidden]){padding:10px 14px 13px}
+  #commissionBar .primary{padding:6px 10px;min-height:42px;gap:4px;font-size:14px;min-width:0}
+  .commission-pay{font-size:11px;column-gap:4px}
+  .commission-pay strong{font-size:15px}
+  #tycoonAbandonBtn{padding-inline:1px}
+}
+@media(max-width:550px) {
+  #tycoonDrawer{right:6px;width:calc(100vw - 12px)}
+  #tycoonMiniHud{gap:4px;padding:5px 8px}
+  #tycoonMiniHud .enamel{width:21px;height:21px}
+  #tycoonMiniHud b,#tycoonMiniHud small{font-size:11.5px;line-height:1.4}
+}
+@media(max-width:375px) {
+  .commission-pay{display:flex;flex-direction:column}
+  .commission-pay span:first-child{display:none}
+  #commissionBar .primary .enamel,#tycoonMiniHud .enamel{display:none}
+  .brief-shape .enamel{width:24px;height:24px}
+  #tycoonDrawer .tycoon-tabs{padding:0 4px}
+  #tycoonStatsBar span{gap:2px}
+  .customer-face{width:44px;height:46px}
+}
+@media(max-height:530px) {
+  #tycoonDrawer .tycoon-head{padding:6px 16px}
+  #tycoonStatsBar,#tycoonMiniHud small{display:none}
+  #tycoonDrawer .tycoon-tab{min-height:34px}
+  #commissionBar:not([hidden]){padding-block:6px 9px}
+  .client-note{padding:9px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  #tycoonDrawer,#tycoonDrawerRefCard{transition:none}
+}
+
+#commissionBar .primary .enamel{transform:scaleX(-1)}
+#tycoonResultBox{overflow-wrap:anywhere}
+#tycoonResultBox .customer-face{flex:none;width:55px;height:55px}
+#tycoonResultBox .enamel{width:18px;height:18px;vertical-align:middle}
+#tycoonResultBox .tycoon-stats-bar{gap:6px;flex-wrap:wrap}
+#tycoonResultBox .tycoon-stat-chip{padding:5px 8px;gap:4px}
+#tycoonResultBox .tycoon-quote{font-size:14px;line-height:1.7}
+#orderCandidates{scroll-margin-top:8px}

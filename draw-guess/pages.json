@@ -1,0 +1,54 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "你画我猜 · 游戏大厅"
+			}
+		},
+		{
+			"path": "pages/room/room",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "你画我猜 · 房间准备"
+			}
+		},
+		{
+			"path": "pages/game/game",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "你画我猜 · 实时对战"
+			}
+		},
+		{
+			"path": "pages/relay/relay",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "绘画接龙 · 传画本"
+			}
+		},
+		{
+			"path": "pages/ranking/ranking",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "你画我猜 · 名人堂"
+			}
+		},
+		{
+			"path": "pages/gallery/gallery",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "你画我猜 · 我的作品集"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationStyle": "custom",
+		"backgroundColor": "#f8fafc",
+		"rpxCalcMaxDeviceWidth": 430,
+		"rpxCalcBaseDeviceWidth": 375,
+		"rpxCalcIncludeWidth": 750
+	},
+	"uniIdRouter": {}
+}

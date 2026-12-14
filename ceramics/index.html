@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/assets/art/studio.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#315b51" />
+    <link rel="preload" as="image" href="/assets/art/wordmark.svg" />
+    <title>小陶屋 · 3D 手作陶艺</title>
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/shop-tycoon.css" />
+    <link rel="stylesheet" href="/src/styles/atelier.css" />
+    <link rel="stylesheet" href="/src/styles/commission.css" />
+  </head>
+  <body>
+    <div class="wrap" inert>
+      <div class="stage" id="stage">
+        <div class="fallback" id="fallback">3D 场景没能加载（可能网络挡住了 Three.js）。<br/>检查网络后刷新页面再试。</div>
+        <div class="kiln" id="kiln"></div>
+        <!-- 今日菜单卡：走近小黑板按 E / 点它弹出；可编辑，保存后菜单卡和墙上黑板同步 -->
+        <div class="menucard" id="menuCard" role="dialog" aria-label="今日菜单">
+          <h3 id="menuTitle">今日小陶</h3>
+          <p class="msub">小陶屋 · 今日菜单</p>
+          <ul id="menuList"></ul>
+          <p class="mnote" id="menuNote">拉坯 · 上釉 · 烧制，慢慢做。新作上架，欢迎看看架子上的成品。</p>
+          <div id="menuEditBox" style="display:none">
+            <label style="display:block;font-size:12.5px;margin-bottom:6px">标题
+              <input type="text" id="menuTitleInput" style="width:100%;margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid rgba(253,250,240,.4);background:rgba(255,255,255,.12);color:#fdfaf0;font:inherit" />
+            </label>
+            <label style="display:block;font-size:12.5px;margin-bottom:6px">菜单（每行一项：名称 | 右侧小字，可省略）
+              <textarea id="menuItemsInput" rows="6" style="width:100%;margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid rgba(253,250,240,.4);background:rgba(255,255,255,.12);color:#fdfaf0;font:inherit;resize:vertical"></textarea>
+            </label>
+            <label style="display:block;font-size:12.5px;margin-bottom:8px">底部小字
+              <input type="text" id="menuNoteInput" style="width:100%;margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid rgba(253,250,240,.4);background:rgba(255,255,255,.12);color:#fdfaf0;font:inherit" />
+            </label>
+            <div style="display:flex;gap:8px">
+              <button class="btn" type="button" id="menuSaveBtn" style="flex:1">保存 · 同步到黑板</button>
+              <button class="btn" type="button" id="menuCancelBtn" style="flex:1;background:transparent;color:#fdfaf0;border-color:rgba(253,250,240,.5)">取消</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px" id="menuBtnRow">
+            <button class="btn" type="button" id="menuEditBtn" style="flex:1;background:transparent;color:#fdfaf0;border-color:rgba(253,250,240,.5)">✎ 编辑菜单</button>
+            <button class="btn" type="button" id="menuCloseBtn" style="flex:1">看好了</button>
+          </div>
+        </div>
+        <div class="chip" id="fireChip" style="top:80px;left:50%;transform:translateX(-50%);display:none;z-index:15;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);text-align:center"><span>🔥 窑温 <b id="fireTempVal" style="color:#ffd9a8">25°C</b></span><span style="opacity:.82">· 烧好后去窑边按 E 取出</span></div>
+        <div class="chip viewposechip" id="viewPoseChip"><span>✊ 握拳保持 · 切视角</span><span class="vpbar"><i id="viewPoseFill"></i></span></div>
+
+        <div class="topbar">
+          <div class="topbar-left">
+          <button class="iconbtn wide" type="button" id="metaHomeBtn" aria-label="返回开始界面"><i data-mini="home"></i><span class="nav-label">开始页</span></button>
+          <div class="modebox">
+            <div class="modeswitch" role="group" aria-label="操作方式">
+              <button type="button" id="modeMouse" class="on" aria-pressed="true" aria-label="虚拟双手">虚拟双手</button>
+              <button type="button" id="modeHand" aria-pressed="false" aria-label="摄像头双手">摄像头双手</button>
+            </div>
+            <!-- 识别用的视频源与骨架画布：不直接显示，画面由右上角小窗呈现 -->
+            <video id="camVideo" playsinline muted autoplay style="display:none"></video>
+            <canvas id="camCanvas" width="640" height="360" style="display:none"></canvas>
+          </div>
+          </div>
+          <div class="topbar-right">
+            <button class="iconbtn wide tycoon-entry-btn" type="button" id="shopTycoonBtn" aria-label="小店经营" title="顾客委托与小店经营"><i data-mini="book"></i><span class="nav-label">经营</span><span class="tycoon-badge" id="tycoonBadge" style="display:none"></span></button>
+            <button class="iconbtn" type="button" id="settingsBtn" aria-label="菜单与设置" aria-controls="drawer" aria-expanded="false" title="菜单与设置"><i data-mini="gear"></i></button>
+          </div>
+        </div>
+        <nav class="craft-nav" aria-label="工坊工具">
+          <button class="craft-key" type="button" id="exploreBtn" aria-label="起身逛逛"><i data-mini="walk"></i><span>起身逛逛</span></button>
+          <button class="craft-key" type="button" id="shapePanelBtn" aria-label="坯体" aria-controls="shapePanel" aria-expanded="false"><i data-mini="pot"></i><span>坯体</span></button>
+          <button class="craft-key" type="button" id="casualModeBtn" aria-label="练习"><i data-mini="pen"></i><span>练习</span></button>
+          <button class="craft-key" type="button" id="shelfBtn" aria-label="收藏"><i data-mini="shelf"></i><span>收藏</span><span class="shelfbadge" id="shelfCount">0</span></button>
+        </nav>
+        <div class="right-cam-stack" id="rightCamStack">
+          <div class="campip" id="camPip" aria-label="摄像头画面预览">
+            <video id="camPipVideo" playsinline muted autoplay></video>
+            <canvas id="camPipCanvas" width="640" height="360"></canvas>
+            <div class="campip-empty" id="camPipEmpty">点左上角「摄像头双手」<br/>后这里会显示画面</div>
+            <span class="campip-tag">摄像头画面</span>
+            <div class="campip-grip" id="camPipGrip" title="按住左下角拖动，放大或缩小画面"></div>
+          </div>
+          <div class="camguide collapsed" id="camGuideCard" aria-label="摄像头手势交互引导">
+            <div class="camguide-head">
+              <span>✋ 手势速查 · <b id="camGuideStage">拉坯阶段</b></span>
+              <button type="button" class="camguide-toggle" id="camGuideToggle" aria-expanded="false" aria-controls="camGuideList">展开</button>
+            </div>
+            <div class="camguide-list" id="camGuideList">
+              <div class="camguide-item" data-cguide="shape"><b>🙌 捧陶塑形</b><span>双手虚拢，左右调粗细、上下调高度，手形自动切工具</span></div>
+              <div class="camguide-item" data-cguide="open"><b>👇 开洞动作</b><span>双手握拳、<b>只伸大拇指朝下</b>再一起往下压</span></div>
+              <div class="camguide-item" data-cguide="stop"><b>✋ 停手防误触</b><span>任一只手掌心朝镜头摊开 = 立刻停手，陶不跟手走</span></div>
+              <div class="camguide-item" data-cguide="decor"><b>👌 装饰与视角</b><span>装饰时<b>捏指=画笔 / 摊掌=橡皮</b>；塑形时单手握拳 0.8s 切视角</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- 顶部不再常驻步骤条：每完成一步，由 #stagePop 弹窗告知完成与下一步 -->
+        <div class="stagepop" id="stagePop" role="status" title="点一下关闭">
+          <div class="sp-ico">✓</div>
+          <div>
+            <h4 id="stagePopTitle">定中心完成</h4>
+            <p id="stagePopNext"></p>
+            <button class="sp-act" type="button" id="stagePopAct" style="display:none"></button>
+          </div>
+        </div>
+        <div class="guidebackdrop" id="guideBackdrop"></div>
+        <div class="guidecard" id="guideCard" role="dialog" aria-modal="true" aria-label="新手说明">
+          <div class="guide-head">
+            <h3>怎么玩</h3>
+            <button class="guide-close" type="button" id="guideClose" aria-label="关闭说明">✕</button>
+          </div>
+          <div class="guide-scroll" id="guideScroll">
+          <ul>
+            <li><b>拉坯</b>　按住泥坯左右拖动调粗细，上下移动选高度。用滚轮缩放，或从「坯体」里选碗、杯和花瓶。</li>
+            <li><b>双手塑形</b>　选择「摄像头双手」，手背朝上、手心朝里捧住泥坯。手心朝上或朝向镜头可以停手。按定中心、开洞、提拉、成型的顺序操作。</li>
+            <li><b>开洞</b>　双手握拳，只伸出两根大拇指。拇指朝下，两手一起下压，记得在底部留一层泥。</li>
+            <li><b>上釉和彩绘</b>　点「捏好了」锁定器型，再选釉色、画笔和印章。捏指下笔，掌心朝向镜头擦除。握拳保持约 0.8 秒可切换视角。</li>
+            <li><b>画一圈线</b>　转盘转动时按住画笔不动。画细节时可在右上角设置里暂停转盘。这里也能开关音乐和音效。</li>
+            <li><b>开窑</b>　选好釉色，点「去烧制」并抱起陶坯。到窑前点互动或按 E 放入，烧好后再取出。给新作取名、拍照，或端去展架和前台。</li>
+            <li><b>出门</b>　点「起身逛逛」，用 WASD、方向键或摇杆走动，拖动画面转视角。走近物件点互动或按 E。点「去小院」自动走出门，也能打开「导览」选目的地。</li>
+            <li><b>做花盆</b>　在露天陶台定心、提坯、开口，放上晾坯架。等泥色变浅后取回，去花盆旁换盆、播种和浇水。</li>
+            <li><b>今日一器</b>　到门口的展架挑选你的封面作品。记得在「设置」里存档，才能在下次进店时找回已烧好的作品。</li>
+            <li><b>小黑板</b>　靠近小屋前墙的黑板，打开今日菜单。编辑并保存后就能在墙上看见新内容。</li>
+          </ul>
+          </div>
+          <div class="guide-foot">
+            <button class="btn primary" type="button" id="guideStart">关闭说明</button>
+          </div>
+        </div>
+        <div class="glazepop" id="glazePop"></div>
+        <div class="shapepanel" id="shapePanel"></div>
+        <!-- 左上角竖排栈容器：操作状态 + 摄像头提示 + 经营委托条 + 委托参考图 按自然流排列，绝不重叠 -->
+        <div class="left-hud-stack" id="leftHudStack">
+          <div class="chip statuschip" id="statusChip"><span class="dot"></span><span id="statusText">虚拟双手 · 移动光标把双手贴上坯体</span></div>
+          <p class="camstatus pop" id="camStatus" role="status" style="display:none"></p>
+          <button class="chip chipbtn cam-retry" type="button" id="camRetry" hidden>↻ 重试摄像头</button>
+        </div>
+        <div class="chip gesturechip" id="gestureChip"><span class="gdot"></span><span id="gestureText">操作中 · 虚拢捧陶的手势</span></div>
+        <div class="chip warn warnchip" id="warnChip">只检测到一只手 — 先别急，2 秒内把另一只手举回来就能继续</div>
+        <div class="chip sim simchip" id="simChip" style="display:none">目标相似度&nbsp;<b id="simVal">–</b></div>
+        <button class="confirmfab show" type="button" id="confirmShapeBtn" title="确认塑形完成，展示画板并进入装饰阶段" aria-label="捏好了，确认进入装饰"><span class="cf-check">✓</span><span>捏好了 · 去装饰<small>确认后展示画板，不能再捏了</small></span></button>
+        <button class="brushfab" type="button" id="brushFab" title="展开或收起画板" aria-label="画板，展开绘画工具"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="19" ry="15.5" fill="#f3e2c7" stroke="#b98a56" stroke-width="2"/><circle cx="15" cy="18" r="3.4" fill="#2f5d8a"/><circle cx="24.5" cy="14.5" r="3.4" fill="#c2613d"/><circle cx="33.5" cy="19" r="3.4" fill="#5f9273"/><circle cx="14.5" cy="28.5" r="3.4" fill="#c9a227"/><circle cx="33" cy="29.5" r="3.4" fill="#a83a4e"/><circle cx="25" cy="33" r="3.1" fill="#fdfaf2" stroke="#b98a56" stroke-width="1.6"/></svg><span>画板</span></button>
+
+        <div class="viewbanner" id="viewBanner">
+          <span>正在查看 <b id="viewName">—</b> · 拖动画面可 360° 旋转</span>
+          <button type="button" id="exitViewBtn">放回 · 退出查看</button>
+        </div>
+
+        <div class="explorebar" id="exploreBar">
+          <button type="button" id="exploreHomeBtn" aria-label="返回开始界面"><i data-mini="home"></i><span>开始页</span></button>
+          <button type="button" id="trailBtn" aria-label="小院导览" title="小院导览" aria-haspopup="dialog"><i data-mini="map"></i>导览</button>
+          <span id="exRoomTag">拉坯工坊</span>
+          <span class="eb-txt">WASD / 方向键走动，拖动画面转视角，走近家具按 <b>E</b> 互动</span>
+          <button type="button" id="exResetBtn" style="background:var(--panel2);color:var(--ink)" aria-label="重置小人" title="重置小人"><i data-mini="reset"></i></button>
+          <button type="button" id="exYardBtn"><i data-mini="yard"></i>去小院</button>
+          <button type="button" id="exTimeBtn" aria-label="切换日夜"><i data-mini="sun"></i></button>
+          <button type="button" id="exitExploreBtn">回拉坯台</button>
+        </div>
+        <button class="interactbtn" type="button" id="interactBtn"><span class="ikey">E</span><span id="interactLabel">互动</span></button>
+        <div class="joy" id="joyBase" aria-hidden="true"><div class="joyknob" id="joyKnob"></div></div>
+
+        <div class="brushdock" id="brushDock">
+        <div class="decorcard" id="decorCard">
+          <div class="dp-head">
+            <span class="dp-ico" id="decorPanelIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c2.6-.3 4.5-1 5.8-2.3L20.3 7a2.12 2.12 0 0 0-3-3L5.7 14.6C4.5 15.9 3.9 17.6 4 20Z"/><path d="M13.6 6.4l4 4"/></svg></span>
+            <span class="dp-title" id="decorPanelTitle">釉色</span>
+            <svg class="dp-spark" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></svg>
+            <span class="dp-now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>正在使用：<b id="decorNowName">釉色</b></span>
+          </div>
+          <div class="decorbody">
+          <div id="optBrush" style="display:none">
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3-3.6 3H15a2.4 2.4 0 0 0-1.8 4c.5.6.3 2-1.2 2Z"/><circle cx="7.5" cy="11.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="8.5" r="1.15" fill="currentColor" stroke="none"/></svg>颜色选择<span class="dsec-val" id="brushColorName">钴蓝</span></div>
+              <div class="colorwrap">
+                <div class="swgrid" id="dColorRow">
+                  <span class="dgroup">蓝系 · 青花</span>
+                  <button type="button" class="swatch on" data-dcolor="#2f5d8a" style="--c:#2f5d8a" title="钴蓝" aria-label="钴蓝"></button>
+                  <button type="button" class="swatch" data-dcolor="#7fb2d9" style="--c:#7fb2d9" title="天蓝" aria-label="天蓝"></button>
+                  <button type="button" class="swatch" data-dcolor="#4a7d9b" style="--c:#4a7d9b" title="灰蓝" aria-label="灰蓝"></button>
+                  <button type="button" class="swatch" data-dcolor="#2b4c9b" style="--c:#2b4c9b" title="宝蓝" aria-label="宝蓝"></button>
+                  <button type="button" class="swatch" data-dcolor="#374a63" style="--c:#374a63" title="黛蓝" aria-label="黛蓝"></button>
+                  <span class="dgroup">绿系</span>
+                  <button type="button" class="swatch" data-dcolor="#5f9273" style="--c:#5f9273" title="松绿" aria-label="松绿"></button>
+                  <button type="button" class="swatch" data-dcolor="#7fa08b" style="--c:#7fa08b" title="青瓷绿" aria-label="青瓷绿"></button>
+                  <button type="button" class="swatch" data-dcolor="#86994f" style="--c:#86994f" title="苔绿" aria-label="苔绿"></button>
+                  <button type="button" class="swatch" data-dcolor="#4f968a" style="--c:#4f968a" title="湖绿" aria-label="湖绿"></button>
+                  <button type="button" class="swatch" data-dcolor="#2e8b6e" style="--c:#2e8b6e" title="翡翠绿" aria-label="翡翠绿"></button>
+                  <span class="dgroup">红系</span>
+                  <button type="button" class="swatch" data-dcolor="#c2613d" style="--c:#c2613d" title="珊瑚红" aria-label="珊瑚红"></button>
+                  <button type="button" class="swatch" data-dcolor="#a83a4e" style="--c:#a83a4e" title="胭脂红" aria-label="胭脂红"></button>
+                  <button type="button" class="swatch" data-dcolor="#c23a22" style="--c:#c23a22" title="朱砂" aria-label="朱砂"></button>
+                  <button type="button" class="swatch" data-dcolor="#e2a19b" style="--c:#e2a19b" title="桃粉" aria-label="桃粉"></button>
+                  <span class="dgroup">紫系</span>
+                  <button type="button" class="swatch" data-dcolor="#7a5fa0" style="--c:#7a5fa0" title="藤紫" aria-label="藤紫"></button>
+                  <button type="button" class="swatch" data-dcolor="#a78bb5" style="--c:#a78bb5" title="藕荷" aria-label="藕荷"></button>
+                  <span class="dgroup">土 · 金系</span>
+                  <button type="button" class="swatch" data-dcolor="#c9a227" style="--c:#c9a227" title="赭金" aria-label="赭金"></button>
+                  <button type="button" class="swatch" data-dcolor="#9a6a35" style="--c:#9a6a35" title="赭石" aria-label="赭石"></button>
+                  <button type="button" class="swatch" data-dcolor="#bb8f45" style="--c:#bb8f45" title="土黄" aria-label="土黄"></button>
+                  <button type="button" class="swatch" data-dcolor="#6f4a2f" style="--c:#6f4a2f" title="咖啡" aria-label="咖啡"></button>
+                  <span class="dgroup">中性</span>
+                  <button type="button" class="swatch" data-dcolor="#33302b" style="--c:#33302b" title="墨黑" aria-label="墨黑"></button>
+                  <button type="button" class="swatch" data-dcolor="#f4f1e6" style="--c:#f4f1e6" title="月白" aria-label="月白"></button>
+                  <button type="button" class="swatch" data-dcolor="#8d8578" style="--c:#8d8578" title="岩灰" aria-label="岩灰"></button>
+                </div>
+                <div class="eyecol">
+                  <button type="button" class="eye-btn" data-eyedrop title="从屏幕上吸取一个颜色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-4 9.5-9.5 3 3L6 21l-4 1Z"/><path d="m15 5 3.5-3.5a2.12 2.12 0 0 1 3 3L18 8"/><path d="m13 7 4 4"/></svg>取色器</button>
+                  <button type="button" class="eye-btn" data-palette title="打开全色板，选任意自定义颜色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3-3.6 3H15a2.4 2.4 0 0 0-1.8 4c.5.6.3 2-1.2 2Z"/><circle cx="7.5" cy="11.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="8.5" r="1.15" fill="currentColor" stroke="none"/></svg>全色板</button>
+                  <button type="button" class="eye-prev" data-eyeprev style="background:#2f5d8a" title="当前颜色 · 点击取色" aria-label="当前颜色，点击打开取色器"></button>
+                </div>
+              </div>
+            </div>
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 15c3-6 6 3 9-3s6 3 9-3"/></svg>画笔粗细<span class="dsec-pill" id="brushSizeOut">14 px</span></div>
+              <div class="sizekit" data-sizekit="brush">
+                <div class="sizekit-top">
+                  <div class="size-prev-box" title="当前画笔粗细预览"><span class="size-prev-dot" id="brushSizeDot"></span></div>
+                  <div class="size-presets" id="brushSizePresets">
+                    <button type="button" class="sz-chip" data-sz="6"><i style="--d:5px"></i><span>细</span></button>
+                    <button type="button" class="sz-chip on" data-sz="14"><i style="--d:8px"></i><span>常规</span></button>
+                    <button type="button" class="sz-chip" data-sz="24"><i style="--d:11px"></i><span>粗</span></button>
+                    <button type="button" class="sz-chip" data-sz="36"><i style="--d:14px"></i><span>宽</span></button>
+                  </div>
+                </div>
+                <div class="sizekit-slider">
+                  <button type="button" class="sz-step" data-szstep="-2" aria-label="减小画笔粗细">−</button>
+                  <div class="sz-track-wrap"><input type="range" class="drange" id="brushSizeRange" min="4" max="42" step="1" value="14" aria-label="画笔粗细" /></div>
+                  <button type="button" class="sz-step" data-szstep="2" aria-label="增大画笔粗细">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c2.6-.3 4.5-1 5.8-2.3L20.3 7a2.12 2.12 0 0 0-3-3L5.7 14.6C4.5 15.9 3.9 17.6 4 20Z"/><path d="M13.6 6.4l4 4"/></svg>画笔样式</div>
+              <div class="stylegrid" id="brushStyleRow">
+                <button type="button" class="styletile on" data-bstyle="solid" title="流线 · 平滑实线"><svg viewBox="0 0 60 28" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><path d="M4 17c7-9 13 5 20-2s13-6 20-1 9 3 12 1"/></svg><span>流线</span></button>
+                <button type="button" class="styletile" data-bstyle="dry" title="干笔 · 带笔触纹理"><svg viewBox="0 0 60 28" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 16c7-9 13 5 20-2s13-6 20-1 9 3 12 1" stroke-width="4" stroke-dasharray="7 2.6"/><path d="M6 21c8-7 14 3 22-2" stroke-width="2" opacity=".65"/></svg><span>干笔</span></button>
+                <button type="button" class="styletile" data-bstyle="splash" title="晕染 · 柔和洇开"><svg viewBox="0 0 60 28" fill="currentColor" aria-hidden="true"><ellipse cx="30" cy="14" rx="15" ry="7.5" opacity=".5"/><ellipse cx="19" cy="11" rx="7" ry="4.5" opacity=".45"/><ellipse cx="42" cy="16" rx="8" ry="5" opacity=".45"/><circle cx="12" cy="19" r="1.7" opacity=".7"/><circle cx="50" cy="9" r="1.5" opacity=".7"/></svg><span>晕染</span></button>
+                <button type="button" class="styletile" data-bstyle="dashed" title="虚线 · 断续点线"><svg viewBox="0 0 60 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="1.5 8.5" aria-hidden="true"><path d="M5 17c7-9 13 5 20-2s13-6 20-1 8 2 10 1"/></svg><span>虚线</span></button>
+                <button type="button" class="styletile" data-bstyle="heart" title="爱心 · 沿路盖小爱心"><svg viewBox="0 0 60 28" fill="currentColor" aria-hidden="true"><path d="M38 5.5c2.8-3.4 9-1.6 9 3.1 0 4-4.4 6.9-9 10.4C33.4 15.5 29 12.6 29 8.6c0-4.7 6.2-6.5 9-3.1Z"/><path d="M14 12.6c1.8-2.2 5.8-1 5.8 2 0 2.6-2.8 4.4-5.8 6.7-3-2.3-5.8-4.1-5.8-6.7 0-3 4-4.2 5.8-2Z" opacity=".75"/></svg><span>爱心</span></button>
+                <button type="button" class="styletile" data-bstyle="sparkle" title="星光 · 沿路撒小星星"><svg viewBox="0 0 60 28" fill="currentColor" aria-hidden="true"><path d="M30 3l2.3 7.2L39.5 12l-7.2 1.8L30 21l-2.3-7.2L20.5 12l7.2-1.8L30 3Z"/><path d="M47 13l1.2 3.6 3.6 1.2-3.6 1.2L47 22.6l-1.2-3.6-3.6-1.2 3.6-1.2L47 13Z" opacity=".8"/><path d="M12 6l.9 2.8 2.8.9-2.8.9L12 13.4l-.9-2.8-2.8-.9 2.8-.9L12 6Z" opacity=".7"/></svg><span>星光</span></button>
+              </div>
+            </div>
+          </div>
+          <div id="optErase" style="display:none">
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>橡皮大小<span class="dsec-pill" id="eraserSizeOut">30 px</span></div>
+              <div class="sizekit sizekit-erase" data-sizekit="erase">
+                <div class="sizekit-top">
+                  <div class="size-prev-box" title="当前橡皮擦范围预览"><span class="size-prev-ring" id="eraserSizeDot"></span></div>
+                  <div class="size-presets" id="eraserSizePresets">
+                    <button type="button" class="sz-chip" data-sz="14"><i style="--d:6px"></i><span>精修</span></button>
+                    <button type="button" class="sz-chip on" data-sz="30"><i style="--d:9px"></i><span>中</span></button>
+                    <button type="button" class="sz-chip" data-sz="48"><i style="--d:12px"></i><span>大</span></button>
+                    <button type="button" class="sz-chip" data-sz="64"><i style="--d:15px"></i><span>大片</span></button>
+                  </div>
+                </div>
+                <div class="sizekit-slider">
+                  <button type="button" class="sz-step" data-szstep="-4" aria-label="减小橡皮大小">−</button>
+                  <div class="sz-track-wrap"><input type="range" class="drange" id="eraserSizeRange" min="10" max="72" step="1" value="30" aria-label="橡皮大小" /></div>
+                  <button type="button" class="sz-step" data-szstep="4" aria-label="增大橡皮大小">+</button>
+                </div>
+              </div>
+              <p class="dnote">在陶面上按住拖动，只擦掉橡皮圈住的那一小块笔触；摄像头模式下掌心朝向镜头也是橡皮擦。</p>
+            </div>
+          </div>
+          <div id="optStamp" style="display:none">
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3-3.6 3H15a2.4 2.4 0 0 0-1.8 4c.5.6.3 2-1.2 2Z"/><circle cx="7.5" cy="11.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="8.5" r="1.15" fill="currentColor" stroke="none"/></svg>印章颜色<span class="dsec-val" id="stampColorName">钴蓝</span></div>
+              <div class="colorwrap">
+                <div class="swgrid" id="stampColorRow"></div>
+                <div class="eyecol">
+                  <button type="button" class="eye-btn" data-eyedrop title="从屏幕上吸取一个颜色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-4 9.5-9.5 3 3L6 21l-4 1Z"/><path d="m15 5 3.5-3.5a2.12 2.12 0 0 1 3 3L18 8"/><path d="m13 7 4 4"/></svg>取色器</button>
+                  <button type="button" class="eye-btn" data-palette title="打开全色板，选任意自定义颜色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3-3.6 3H15a2.4 2.4 0 0 0-1.8 4c.5.6.3 2-1.2 2Z"/><circle cx="7.5" cy="11.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="8.5" r="1.15" fill="currentColor" stroke="none"/></svg>全色板</button>
+                  <button type="button" class="eye-prev" data-eyeprev style="background:#2f5d8a" title="当前颜色 · 点击取色" aria-label="当前颜色，点击打开取色器"></button>
+                </div>
+              </div>
+            </div>
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8" opacity=".65"/></svg>印章大小<span class="dsec-pill" id="stampSizeOut">18 px</span></div>
+              <div class="sizekit" data-sizekit="stamp">
+                <div class="sizekit-top">
+                  <div class="size-prev-box size-prev-stamp" title="当前印章大小预览"><span class="size-prev-motif" id="stampSizePreview"></span></div>
+                  <div class="size-presets" id="stampSizePresets">
+                    <button type="button" class="sz-chip" data-sz="10"><i style="--d:6px"></i><span>小</span></button>
+                    <button type="button" class="sz-chip on" data-sz="18"><i style="--d:9px"></i><span>中</span></button>
+                    <button type="button" class="sz-chip" data-sz="28"><i style="--d:12px"></i><span>大</span></button>
+                    <button type="button" class="sz-chip" data-sz="38"><i style="--d:15px"></i><span>特大</span></button>
+                  </div>
+                </div>
+                <div class="sizekit-slider">
+                  <button type="button" class="sz-step" data-szstep="-2" aria-label="减小印章大小">−</button>
+                  <div class="sz-track-wrap"><input type="range" class="drange" id="stampSizeRange" min="6" max="44" step="1" value="18" aria-label="印章大小" /></div>
+                  <button type="button" class="sz-step" data-szstep="2" aria-label="增大印章大小">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3.2 3.2 0 0 1 3.2 3.2c0 2.1-1.1 3.1-1.1 4.6H9.9C9.9 9.3 8.8 8.3 8.8 6.2A3.2 3.2 0 0 1 12 3Z"/><path d="M4.8 20.8v-2A2.8 2.8 0 0 1 7.6 16h8.8a2.8 2.8 0 0 1 2.8 2.8v2Z"/></svg>纹样</div>
+              <div class="patgrid" id="dPatternRow">
+                <button type="button" class="styletile on" data-dpattern="wave" title="波浪纹"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9c4-4.5 7 3 11-1.5S21 5 25 9.5s7-3 11 1.5 4 2 5 1"/><path d="M3 17c4-4.5 7 3 11-1.5S21 13 25 17.5s7-3 11 1.5 4 2 5 1" opacity=".6"/></svg><span>波浪纹</span></button>
+                <button type="button" class="styletile" data-dpattern="dots" title="圆点"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="22" cy="12" r="4.5"/><circle cx="22" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="7" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="37" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>圆点</span></button>
+                <button type="button" class="styletile" data-dpattern="stripes" title="竖条纹"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v16M22 4v16M34 4v16"/></svg><span>竖条纹</span></button>
+                <button type="button" class="styletile" data-dpattern="mountain" title="山峦"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 13 7l6 7 5-6 8 9 4-4 5 6"/></svg><span>山峦</span></button>
+                <button type="button" class="styletile" data-dpattern="flower" title="小花藤"><svg viewBox="0 0 44 24" fill="currentColor" aria-hidden="true"><circle cx="22" cy="7.5" r="3"/><circle cx="17.8" cy="11" r="3"/><circle cx="26.2" cy="11" r="3"/><circle cx="19.4" cy="15.8" r="3"/><circle cx="24.6" cy="15.8" r="3"/><circle cx="22" cy="11.4" r="2.1" fill="#fff"/></svg><span>小花藤</span></button>
+                <button type="button" class="styletile" data-dpattern="diamond" title="菱格"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M22 3 33 12 22 21 11 12Z"/><circle cx="22" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span>菱格</span></button>
+                <button type="button" class="styletile" data-dpattern="spiral" title="螺旋圈"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M22 12c0-1.4 2.2-1.6 3-.4 1.2 1.7-.4 4.4-2.8 4.4-3.4 0-5.4-3-4.4-6 .9-2.7 4.4-4 7-2.6 3.4 1.8 3.9 6.6 1.2 9.6"/></svg><span>螺旋圈</span></button>
+                <button type="button" class="styletile" data-dpattern="incise" title="刻线（阴刻）"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 6h34M5 12h34M5 18h34" opacity=".75"/></svg><span>刻线</span></button>
+                <button type="button" class="styletile tycoon-lockable" data-dpattern="crane" data-unlock-stamp="crane" title="典藏印章 · 飞鹤"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 14q9-10 16-2 7-8 16 2"/><path d="M22 12l5-7 4 1"/><path d="M19 15l-4 6M23 15l-3 6"/></svg><span>飞鹤</span></button>
+                <button type="button" class="styletile tycoon-lockable" data-dpattern="koi" data-unlock-stamp="koi" title="典藏印章 · 游鲤"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M11 14q10-10 21-2-10 9-21 2Z"/><path d="M11 14l-5-4M11 14l-5 4"/><circle cx="27" cy="11.5" r="1.4" fill="currentColor" stroke="none"/></svg><span>游鲤</span></button>
+                <button type="button" class="styletile tycoon-lockable" data-dpattern="plum" data-unlock-stamp="plum" title="典藏印章 · 寒梅"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 19q14-6 32-13"/><circle cx="22" cy="8" r="2.4" fill="currentColor"/><circle cx="18.5" cy="10.8" r="2.4" fill="currentColor"/><circle cx="25.5" cy="10.8" r="2.4" fill="currentColor"/><circle cx="20" cy="14.5" r="2.4" fill="currentColor"/><circle cx="24" cy="14.5" r="2.4" fill="currentColor"/></svg><span>寒梅</span></button>
+                <button type="button" class="styletile tycoon-lockable" data-dpattern="whale_seal" data-unlock-stamp="whale_seal" title="典藏印章 · 鲸纹小印"><svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><ellipse cx="20" cy="15" rx="9" ry="5.5"/><path d="M29 15l7-4M29 15l7 3"/><path d="M18 9q-3-5-6-3M18 9q2-5 5-3"/></svg><span>鲸纹印</span></button>
+              </div>
+            </div>
+          </div>
+          <div id="optBase">
+            <div class="dsec">
+              <div class="dsec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3.2c-2 .9-3.2 2.4-3.2 4.5V18a3 3 0 0 0 3 3h4.4a3 3 0 0 0 3-3v-7.3c0-2.1-1.2-3.6-3.2-4.5V3"/><path d="M6.8 14h10.4" opacity=".65"/></svg>釉色<span class="dsec-val" id="glazeColorName">暂不选</span></div>
+              <div class="glazegrid" id="baseColorRow">
+                <button type="button" class="gsw none on" data-gbase=""><i></i><span>暂不选</span></button>
+                <button type="button" class="gsw" data-gbase="custom" id="glazeCustomBtn" style="display:none"><i id="glazeCustomDot"></i><span>自定义</span></button>
+                <span class="dgroup">青系</span>
+                <button type="button" class="gsw" data-gbase="celadon"><i style="background:#7fa08b"></i><span>青瓷</span></button>
+                <button type="button" class="gsw" data-gbase="paleqing"><i style="background:#bcd6c8"></i><span>浅青</span></button>
+                <button type="button" class="gsw" data-gbase="douqing"><i style="background:#a9bf9d"></i><span>豆青</span></button>
+                <button type="button" class="gsw" data-gbase="fenqing"><i style="background:#a8c8bc"></i><span>粉青</span></button>
+                <span class="dgroup">蓝系</span>
+                <button type="button" class="gsw" data-gbase="sky"><i style="background:#a9c8e0"></i><span>天蓝</span></button>
+                <button type="button" class="gsw" data-gbase="peacock"><i style="background:#2e6f8e"></i><span>孔雀蓝</span></button>
+                <button type="button" class="gsw" data-gbase="jilan"><i style="background:#2c4a7c"></i><span>深海蓝</span></button>
+                <span class="dgroup">浅色系</span>
+                <button type="button" class="gsw" data-gbase="moon"><i style="background:#dfe3dd"></i><span>月白</span></button>
+                <button type="button" class="gsw" data-gbase="cream"><i style="background:#e6c9a8"></i><span>米黄</span></button>
+                <button type="button" class="gsw" data-gbase="tianbai"><i style="background:#f2efe6"></i><span>甜白</span></button>
+                <span class="dgroup">暖色系</span>
+                <button type="button" class="gsw" data-gbase="coral"><i style="background:#b5502f"></i><span>珊瑚红</span></button>
+                <button type="button" class="gsw" data-gbase="pink"><i style="background:#e3b7a7"></i><span>淡陶粉</span></button>
+                <button type="button" class="gsw" data-gbase="ginger"><i style="background:#d9a441"></i><span>姜黄</span></button>
+                <button type="button" class="gsw" data-gbase="langyao"><i style="background:#9e2b25"></i><span>郎窑红</span></button>
+                <span class="dgroup">深色系</span>
+                <button type="button" class="gsw" data-gbase="tenmoku"><i style="background:#38302a"></i><span>天目黑</span></button>
+                <button type="button" class="gsw" data-gbase="grey"><i style="background:#8a97a5"></i><span>青灰</span></button>
+                <button type="button" class="gsw" data-gbase="qiepi"><i style="background:#5d4a72"></i><span>茄皮紫</span></button>
+                <button type="button" class="gsw" data-gbase="chayemo"><i style="background:#5f6638"></i><span>茶叶末</span></button>
+                <span class="dgroup">大师名釉 · 经营解锁</span>
+                <button type="button" class="gsw tycoon-lockable" data-gbase="ruyao" data-unlock-glaze="ruyao"><i style="background:#93b8ba"></i><span>天青汝窑</span></button>
+                <button type="button" class="gsw tycoon-lockable" data-gbase="junhong" data-unlock-glaze="junhong"><i style="background:#9a4c6e"></i><span>钧窑玫瑰</span></button>
+                <button type="button" class="gsw tycoon-lockable" data-gbase="yaobian" data-unlock-glaze="yaobian"><i style="background:#2b3658"></i><span>曜变星夜</span></button>
+                <button type="button" class="gsw tycoon-lockable" data-gbase="jinshan" data-unlock-glaze="jinshan"><i style="background:#d8c8a2"></i><span>金缮碎玉</span></button>
+              </div>
+              <p class="dnote">釉色是整件陶的底色，画盖在它上面；烧制之后，就是这个颜色烧成的样子。</p>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:10px;border-top:1.5px dashed #c3d6c6;padding-top:10px">
+                <button type="button" class="eye-btn" id="glazeEyeBtn" title="从屏幕上吸取一个颜色当釉色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-4 9.5-9.5 3 3L6 21l-4 1Z"/><path d="m15 5 3.5-3.5a2.12 2.12 0 0 1 3 3L18 8"/><path d="m13 7 4 4"/></svg>取色器</button>
+                <button type="button" class="eye-btn" id="glazePaletteBtn" title="打开全色板，选任意自定义颜色当釉色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3-3.6 3H15a2.4 2.4 0 0 0-1.8 4c.5.6.3 2-1.2 2Z"/><circle cx="7.5" cy="11.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="8.5" r="1.15" fill="currentColor" stroke="none"/></svg>全色板</button>
+                <button type="button" class="eye-prev" id="glazeEyePrev" style="background:#7fa08b;width:38px;height:38px" title="当前釉色 · 点击取色" aria-label="当前釉色，点击打开取色器"></button>
+                <span style="font-size:11.5px;color:var(--muted)">取色 / 全色板选出的颜色会成为「自定义」釉色</span>
+              </div>
+            </div>
+          </div>
+          </div>
+          <input type="color" id="customColorInput" value="#2f5d8a" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none" tabindex="-1" aria-hidden="true" />
+          <div class="palettepop" id="palettePop" role="dialog" aria-label="全色板 · 自定义颜色">
+            <div class="pp-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3-3.6 3H15a2.4 2.4 0 0 0-1.8 4c.5.6.3 2-1.2 2Z"/><circle cx="7.5" cy="11.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="8.5" r="1.15" fill="currentColor" stroke="none"/></svg>全色板 · 自定义颜色<button type="button" class="pp-close" id="paletteClose" aria-label="关闭全色板">✕</button></div>
+            <div class="pp-sv" id="paletteSV"><span class="pp-dot" id="paletteDot"></span></div>
+            <input type="range" class="pp-hue" id="paletteHue" min="0" max="360" step="1" value="212" aria-label="色相" />
+            <div class="pp-row"><span class="pp-prev" id="palettePrev"></span><span class="pp-hex" id="paletteHex">#2F5D8A</span><button type="button" class="pp-done" id="paletteDone">完成</button></div>
+          </div>
+        </div>
+        <div class="brushbar" id="brushBar">
+          <button type="button" class="tool on" data-tool="base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3.2c-2 .9-3.2 2.4-3.2 4.5V18a3 3 0 0 0 3 3h4.4a3 3 0 0 0 3-3v-7.3c0-2.1-1.2-3.6-3.2-4.5V3"/><path d="M6.8 14h10.4" opacity=".65"/></svg><span>釉色</span></button>
+          <button type="button" class="tool" data-tool="brush"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c2.6-.3 4.5-1 5.8-2.3L20.3 7a2.12 2.12 0 0 0-3-3L5.7 14.6C4.5 15.9 3.9 17.6 4 20Z"/><path d="M13.6 6.4l4 4"/></svg><span>画笔</span></button>
+          <button type="button" class="tool" data-tool="erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span>橡皮擦</span></button>
+          <button type="button" class="tool" data-tool="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3.2 3.2 0 0 1 3.2 3.2c0 2.1-1.1 3.1-1.1 4.6H9.9C9.9 9.3 8.8 8.3 8.8 6.2A3.2 3.2 0 0 1 12 3Z"/><path d="M4.8 20.8v-2A2.8 2.8 0 0 1 7.6 16h8.8a2.8 2.8 0 0 1 2.8 2.8v2Z"/></svg><span>印章</span></button>
+          <span class="sep"></span>
+          <button type="button" class="tool" id="undoDecorBtn" title="撤销上一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>撤销</span></button>
+          <button type="button" class="tool" id="redoDecorBtn" title="重做刚才撤销的一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>重做</span></button>
+          <button type="button" class="tool" id="clearDecorBtn" title="清除全部笔触和釉色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12"/><path d="M10 11v6M14 11v6"/></svg><span>清除</span></button>
+          <span class="sep"></span>
+          <button type="button" class="go" id="doneDecorBtn">去烧制 →</button>
+        </div>
+        </div>
+
+        <div class="resultcard" id="resultCard">
+          <h3 id="resultTitle">出窑了</h3>
+          <p id="resultText"></p>
+          <div class="rbtns">
+            <button class="btn primary" type="button" id="quickDeliverBtn" style="display:none">🎁 交付当前委托</button>
+            <button class="btn primary" type="button" id="collectBtn">🗄 收入收藏</button>
+            <button class="btn" type="button" id="placeBtn">摆上展示架</button>
+            <button class="btn" type="button" id="viewBtn">拿起来看 · 360° 查看</button>
+            <button class="btn ghost" type="button" id="againBtn">再做一只</button>
+          </div>
+        </div>
+
+        <div class="showcasecard" id="showcaseCard" role="dialog" aria-label="上架展示">
+          <p class="sc-tag">新 作 上 架</p>
+          <h3 id="showcaseName">—</h3>
+          <p id="showcaseText"></p>
+          <div class="scbtns">
+            <button class="btn primary" type="button" id="showcaseViewBtn">拿起来看 · 360°</button>
+            <button class="btn" type="button" id="showcaseDoneBtn">看好了</button>
+            <button class="btn ghost" type="button" id="showcaseAgainBtn">再做一只</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="collection" id="collectionSection" aria-label="收藏架">
+        <div class="chead">
+          <h2>收藏架</h2>
+          <button class="btn small ghost" type="button" id="collectionClose" style="margin-left:auto">✕ 关闭</button>
+          <span class="csub" style="margin:0">展示架共 6 个位置，可取下来 360° 看。</span>
+        </div>
+        <div class="piecegrid" id="pieceGrid"></div>
+        <div class="empty-note" id="emptyNote">还没有烧好的作品。</div>
+      </section>
+
+    </div>
+
+    <!-- ===== 开始界面：菜单叠在游戏内 3D 场景的门外镜头上（外墙/屋顶/石板路/招牌/猫/暖光都是场景里的建模），点进入时镜头推进穿门进屋 ===== -->
+    <div class="titleScreen" id="titleScreen" role="dialog" aria-label="小陶屋 · 开始界面">
+      <a class="ts-hub" id="hubHomeBtn" href="/"><i data-mini="arrow"></i>游戏大厅</a>
+      <div class="porch-switches"><button type="button" class="porch-knob" id="porchTime" aria-label="切换日夜"><i data-mini="sun"></i></button><button type="button" class="porch-knob" id="porchSound" aria-label="开关声音" aria-pressed="true"><i data-mini="note"></i></button></div>
+      <!-- 首屏 3D 场景加载过场动画：未出第一帧时展示暖窑拉坯动画，渲染就绪后丝滑淡出 -->
+      <div class="boot-loader" id="sceneBootLoader" role="status" aria-live="polite">
+        <div class="bl-glow"></div>
+        <div class="bl-wheel" aria-hidden="true">
+          <svg viewBox="0 0 96 96" fill="none">
+            <circle class="bl-ring-outer" cx="48" cy="48" r="42" stroke="rgba(245,234,214,0.2)" stroke-width="1.5" stroke-dasharray="6 6" />
+            <circle class="bl-ring-spin" cx="48" cy="48" r="34" stroke="url(#blKilnGrad)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="88 128" />
+            <path class="bl-pot" d="M36 62c0-7 3.5-11 4.5-16.5.6-3.2-.5-6.5-2.5-8.5h20c-2 2-3.1 5.3-2.5 8.5 1 5.5 4.5 9.5 4.5 16.5 0 3.5-3.2 5.5-12 5.5s-12-2-12-5.5Z" fill="rgba(224,138,99,0.22)" stroke="#f5d9ba" stroke-width="2" stroke-linejoin="round" />
+            <ellipse cx="48" cy="37" rx="10" ry="2.6" stroke="#f5d9ba" stroke-width="1.8" />
+            <line x1="28" y1="71" x2="68" y2="71" stroke="rgba(245,234,214,0.45)" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="blKilnGrad" x1="14" y1="14" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f6c28b" />
+                <stop offset="1" stop-color="#c2613d" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="bl-title"><img src="/assets/art/wordmark.svg" alt="小陶屋" width="220"/></div>
+        <div class="bl-sub">手作陶艺工坊</div>
+        <div class="bl-bar"><i id="bootLoaderFill"></i></div>
+        <p class="bl-status" id="bootLoaderText">正在点亮窑火…</p>
+        <button class="btn small" type="button" id="bootRetry" hidden>重新加载</button>
+      </div>
+      <div class="ts-head">
+        <h1><img width="486" height="208" src="/assets/art/wordmark.svg" alt="小陶屋" /></h1>
+        <p class="studio-sub" lang="en">Little Pottery House</p>
+      </div>
+      <nav class="ts-menu" aria-label="开始菜单">
+        <button class="ts-btn primary" type="button" id="tsContinue" hidden><i data-mini="cup"></i><span class="tb-t">继续做陶</span><span class="tb-s" id="tsContinueSub"></span></button>
+        <button class="ts-btn primary" type="button" id="tsNew"><i data-mini="pot"></i><span class="tb-t">开始做陶</span></button>
+        <div class="ts-shortcuts">
+          <button class="ts-btn" type="button" id="tsLoad"><i data-mini="book"></i>存档</button>
+          <button class="ts-btn" type="button" id="tsSettings"><i data-mini="gear"></i>设置</button>
+          <button class="ts-btn" type="button" id="tsAch"><i data-mini="medal"></i>成就 <span id="tsAchSub">0/6</span></button>
+        </div>
+      </nav>
+      <p class="ts-model-status sr-only" id="titleModelStatus" role="status">小陶匠载入中</p>
+    </div>
+    <!-- 存档面板（开始界面与游戏内共用） -->
+    <div class="metaModal" id="slotsModal" role="dialog" aria-modal="true" aria-label="存档">
+      <div class="metaCard">
+        <header class="sheet-cap"><h3>存档</h3><button class="btn sheet-x" type="button" id="slotsClose" aria-label="关闭存档"><i data-mini="close"></i></button></header>
+        <p class="mc-sub">可在本机保存 3 份进度，记录成品、釉色、彩绘和成就。还没烧好的泥坯不会写入存档。</p>
+        <div id="slotList"></div>
+      </div>
+    </div>
+    <!-- 成就墙 -->
+    <div class="metaModal" id="achModal" role="dialog" aria-modal="true" aria-label="成就墙">
+      <div class="metaCard">
+        <header class="sheet-cap"><h3>成就墙</h3><button class="btn sheet-x" type="button" id="achClose" aria-label="关闭成就墙"><i data-mini="close"></i></button></header>
+        <p class="mc-sub" id="achWallSub">小陶屋的墙上，钉着这些小牌子。</p>
+        <div class="achgrid" id="achGrid"></div>
+      </div>
+    </div>
+    <!-- 开始界面的设置 -->
+    <div class="metaModal" id="settingsModal" role="dialog" aria-modal="true" aria-label="设置">
+      <div class="metaCard">
+        <header class="sheet-cap"><h3>设置</h3><button class="btn sheet-x" type="button" id="settingsClose" aria-label="关闭设置"><i data-mini="close"></i></button></header>
+        <p class="mc-sub">在这里调整声音、陶轮手感与画质。</p>
+        <div class="setrow"><div><div class="sr-lab">声音</div><div class="sr-note">背景音乐、制陶声和庭院音效</div></div>
+          <button class="btn small" type="button" id="setSoundBtn">🔊 声音：开</button></div>
+        <div class="setrow"><div><div class="sr-lab">转速 · 塑形力度</div><div class="sr-note">转得越快，每一下改动陶的幅度越大</div></div>
+          <span style="display:flex;align-items:center;gap:8px"><input type="range" id="setSpeedRange" min="0" max="100" step="1" value="55" aria-label="转速与塑形力度"/><output id="setSpeedOut" style="min-width:24px;text-align:right">55</output></span></div>
+        <div class="setrow"><div><div class="sr-lab">画质与流畅度</div><div class="sr-note" id="titleQualityNote">自动适配显卡性能，低配电脑建议选「极速流畅」</div></div>
+          <div class="seg seg4" role="group" aria-label="画质档位" id="titleQualitySeg" style="min-width:210px">
+            <button type="button" data-quality="auto" class="on">自动</button>
+            <button type="button" data-quality="fast">流畅</button>
+            <button type="button" data-quality="balanced">均衡</button>
+            <button type="button" data-quality="high">精致</button>
+          </div>
+        </div>
+        <div class="setrow"><div><div class="sr-lab">玩法说明</div><div class="sr-note">定中心 → 开洞 → 提拉 → 成型 → 装饰 → 烧制</div></div>
+          <button class="btn small" type="button" id="setGuideBtn">看说明</button></div>
+      </div>
+    </div>
+    <!-- 通用确认卡（新的开始 / 覆盖 / 删除都走它之外的两段式按钮，这里只用于新的开始） -->
+    <div class="metaModal" id="confirmModal" role="dialog" aria-modal="true" aria-label="确认">
+      <div class="metaCard">
+        <h3 id="confirmTitle">新的开始？</h3>
+        <p class="mc-sub" id="confirmText"></p>
+        <div style="display:flex;gap:8px">
+          <button class="btn" type="button" id="confirmNo" style="flex:1">再想想</button>
+          <button class="btn primary" type="button" id="confirmYes" style="flex:1">开始新游戏</button>
+        </div>
+      </div>
+    </div>
+    <div id="achToastBox" aria-live="polite"></div>
+
+    <div class="backdrop" id="backdrop"></div>
+    <aside class="drawer" id="drawer" aria-label="设置" inert>
+      <div class="dhead">
+        <div>
+          <h2>工坊设置</h2>
+          <p>已暂停塑形，合上后继续。</p>
+        </div>
+        <button class="btn small ghost" type="button" id="drawerClose">✕ 关闭</button>
+      </div>
+
+      <!-- 系统选项与存档 -->
+      <section id="menuSection">
+        <h3>菜单</h3>
+        <div class="menugrid">
+          <button class="chip chipbtn mobile-tools" type="button" data-workshop="exploreBtn"><i data-mini="walk"></i>起身逛逛</button>
+          <button class="chip chipbtn mobile-tools" type="button" data-workshop="shelfBtn"><i data-mini="shelf"></i>收藏</button>
+          <button class="chip chipbtn mobile-tools" type="button" data-workshop="casualModeBtn"><i data-mini="pen"></i>练习</button>
+          <button class="chip chipbtn" type="button" id="metaSaveBtn" title="把现在的进度存进 3 个存档位之一"><i data-mini="book"></i>存档</button>
+          <button class="chip chipbtn" type="button" id="metaAchBtn" title="看看拿到和还没拿到的成就"><i data-mini="medal"></i>成就</button>
+          <button class="chip chipbtn" type="button" id="soundBtn" aria-pressed="true">🔊 声音：开</button>
+          <button class="chip chipbtn" type="button" id="guideBtn"><i data-mini="help"></i>说明</button>
+          <button class="chip chipbtn" type="button" id="wheelBtn">⏸ 暂停转盘</button>
+          <button class="chip chipbtn" type="button" id="viewResetBtn" title="把视角转回正面"><i data-mini="lens"></i>视角归位</button>
+          <button class="chip chipbtn" type="button" id="camViewBtn" aria-pressed="true" title="显示或隐藏右上角的摄像头画面（只隐藏画面，手势识别照常工作）">📷 摄像头画面：开</button>
+          <button class="chip chipbtn" type="button" id="fsBtn" title="进入全屏（按 ESC 退出）">⛶ 全屏</button>
+        </div>
+      </section>
+
+      <!-- 操作方式与摄像头开关只在左上角：点「摄像头双手」直接开摄像头（弹权限），
+           设置里不再放任何摄像头选项；这里只留只读的手势读数 -->
+      <section id="handMeters" style="display:none; flex-direction:column; gap:8px">
+        <h3>手势读数 <span class="val">摄像头双手模式下实时更新</span></h3>
+        <div>
+          <div class="row"><label>左手手形</label><output id="toolOutL">–</output></div>
+          <div class="row"><label>右手手形</label><output id="toolOutR">–</output></div>
+          <div class="row"><label>两手间距</label><output id="spacingOut">–</output></div>
+          <div class="meter"><i id="spacingFill"></i></div>
+          <div class="row"><label>手势证据（逐指弯曲 · 第一只手）</label><output id="gestureDebugOut">–</output></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>手形工具 <span class="val" id="toolNow">自动（按工序）</span></h3>
+        <div class="seg segtools" role="group" aria-label="手形工具" id="toolSeg">
+          <button type="button" data-tool="auto" class="on">自动</button>
+          <button type="button" data-tool="flat">平掌</button>
+          <button type="button" data-tool="cup">杯掌</button>
+          <button type="button" data-tool="pinch">捏壁</button>
+          <button type="button" data-tool="tips">指尖团</button>
+          <button type="button" data-tool="hook">钩指</button>
+        </div>
+        <p class="hintline">平掌抹平 · 杯掌托扩 · 捏壁收薄 · 指尖团收尖 · 钩指收口。开洞是单独的动作：双手握拳、只伸拇指朝下，一起往下压。</p>
+      </section>
+
+      <section>
+        <h3>转盘与手感</h3>
+        <div>
+          <div class="row"><label for="speedRange">转速 · 塑形力度</label><output id="speedOut">55</output></div>
+          <input type="range" id="speedRange" min="0" max="100" value="55" />
+          <p class="hintline">转盘越快，手势或拖动对坯体的改变越大。</p>
+        </div>
+        <div>
+          <div class="row"><label for="spacingRange">虚拟双手间距</label><output id="spacingRangeOut">–</output></div>
+          <input type="range" id="spacingRange" min="30" max="215" value="120" />
+        </div>
+      </section>
+
+      <section id="qualitySection">
+        <h3>画质与流畅度 <span class="val" id="qualityNow">自动</span></h3>
+        <div class="seg seg4" role="group" aria-label="画质档位" id="qualitySeg">
+          <button type="button" data-quality="auto" class="on">自动</button>
+          <button type="button" data-quality="fast">流畅</button>
+          <button type="button" data-quality="balanced">均衡</button>
+          <button type="button" data-quality="high">精致</button>
+        </div>
+        <p class="hintline" id="qualityHint">低配/集显电脑切到「流畅」或「均衡」可大幅减少卡顿与显存占用，角色模型会实时切换。</p>
+      </section>
+
+      <section id="presetSection">
+        <h3>器型模板 <button class="panel-close" type="button" aria-label="关闭坯体面板"><i data-mini="close"></i></button></h3>
+        <div class="seg seg4" role="group" aria-label="器型模板">
+          <button type="button" data-preset="lump"><i data-mini="clay"></i>泥团</button>
+          <button type="button" data-preset="bowl"><i data-mini="bowl"></i>碗</button>
+          <button type="button" data-preset="cup"><i data-mini="cup"></i>杯子</button>
+          <button type="button" data-preset="vase"><i data-mini="vase"></i>花瓶</button>
+        </div>
+        <div class="row" style="gap:8px">
+          <button class="btn ghost" type="button" id="smoothBtn" style="flex:1"><i data-mini="smooth"></i>平滑轮廓</button>
+          <button class="btn ghost" type="button" id="resetBtn" style="flex:1"><i data-mini="reset"></i>换新泥</button>
+        </div>
+      </section>
+
+      <section id="statsSection">
+        <h3>这只坯</h3>
+        <div class="stats">
+          <div class="stat"><small>器型判定</small><b id="statKind">泥团</b></div>
+          <div class="stat"><small>口径</small><b id="statTop">–</b></div>
+          <div class="stat"><small>最大腹径</small><b id="statBelly">–</b></div>
+        </div>
+        <p class="hintline" style="margin-top:-4px">轮廓对照：<span style="color:var(--celadon); font-weight:700">绿线 = 目标</span>，<span style="color:var(--accent); font-weight:700">橙线 = 现在的坯</span></p>
+        <canvas id="profCanvas" width="620" height="296"></canvas>
+        <div class="seg seg4" role="group" aria-label="挑战目标">
+          <button type="button" data-target="none" class="on">自由捏</button>
+          <button type="button" data-target="bowl">目标·碗</button>
+          <button type="button" data-target="cup">目标·杯</button>
+          <button type="button" data-target="vase">目标·瓶</button>
+        </div>
+      </section>
+
+      <section id="glazeSection">
+        <h3>釉色</h3>
+        <p class="hintline" id="glazePresetNote" style="display:none"></p>
+        <div class="swatches" id="swatches">
+          <button type="button" class="sw" data-glaze="celadon"><i style="background:#7fa08b"></i><span>青瓷</span></button>
+          <button type="button" class="sw" data-glaze="moon"><i style="background:#dfe3dd"></i><span>月白</span></button>
+          <button type="button" class="sw" data-glaze="tenmoku"><i style="background:#38302a"></i><span>天目黑</span></button>
+          <button type="button" class="sw" data-glaze="coral"><i style="background:#b5502f"></i><span>珊瑚红</span></button>
+          <button type="button" class="sw" data-glaze="paleqing"><i style="background:#bcd6c8"></i><span>浅青</span></button>
+          <button type="button" class="sw" data-glaze="douqing"><i style="background:#a9bf9d"></i><span>豆青</span></button>
+          <button type="button" class="sw" data-glaze="sky"><i style="background:#a9c8e0"></i><span>天蓝</span></button>
+          <button type="button" class="sw" data-glaze="peacock"><i style="background:#2e6f8e"></i><span>孔雀蓝</span></button>
+          <button type="button" class="sw" data-glaze="cream"><i style="background:#e6c9a8"></i><span>米黄</span></button>
+          <button type="button" class="sw" data-glaze="pink"><i style="background:#e3b7a7"></i><span>淡陶粉</span></button>
+          <button type="button" class="sw" data-glaze="ginger"><i style="background:#d9a441"></i><span>姜黄</span></button>
+          <button type="button" class="sw" data-glaze="grey"><i style="background:#8a97a5"></i><span>青灰</span></button>
+          <button type="button" class="sw" data-glaze="fenqing"><i style="background:#a8c8bc"></i><span>粉青</span></button>
+          <button type="button" class="sw" data-glaze="jilan"><i style="background:#2c4a7c"></i><span>深海蓝</span></button>
+          <button type="button" class="sw" data-glaze="tianbai"><i style="background:#f2efe6"></i><span>甜白</span></button>
+          <button type="button" class="sw" data-glaze="langyao"><i style="background:#9e2b25"></i><span>郎窑红</span></button>
+          <button type="button" class="sw" data-glaze="qiepi"><i style="background:#5d4a72"></i><span>茄皮紫</span></button>
+          <button type="button" class="sw" data-glaze="chayemo"><i style="background:#5f6638"></i><span>茶叶末</span></button>
+        </div>
+        <button class="btn primary" type="button" id="fireBtn" disabled>🔥 入窑烧制</button>
+        <p class="hintline" id="fireHint">先选一款釉，再入窑。</p>
+      </section>
+    </aside>
+
+    <script src="/vendor/three/three.min.js"></script>
+    <script src="/vendor/three/GLTFLoader.js"></script>
+    <!-- MediaPipe 改由页面在切到手势模式时按需加载锁定版本，
+         且不再使用官方 camera_utils（它取不到摄像头时会弹窗并抛 TypeError）。 -->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

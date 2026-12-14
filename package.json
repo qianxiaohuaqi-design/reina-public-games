@@ -1,0 +1,13 @@
+{
+  "name": "reina-public-games",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/cartridge-motion.mjs tests/deck-feedback.mjs",
+    "test:draw": "node tests/draw-lobby-entry.mjs",
+    "test:account": "node tests/player-flow.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.55.0"
+  }
+}
